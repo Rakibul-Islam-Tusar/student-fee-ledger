@@ -32,7 +32,7 @@ public sealed class StudentService(
         await using var transaction =
             await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        var studentDate = DateOnly.FromDateTime(DateTime.Now);
+        var studentDate = BusinessTime.ToBusinessDate(DateTimeOffset.UtcNow);
         var codePrefix = StudentCodeFormatter.BuildPrefix(studentDate);
 
         // Serialize code allocation per day and mobile registration across

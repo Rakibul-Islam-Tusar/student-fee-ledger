@@ -34,7 +34,7 @@ public sealed class ProgramService(
         await using var transaction =
             await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        var programDate = DateOnly.FromDateTime(DateTime.Now);
+        var programDate = BusinessTime.ToBusinessDate(DateTimeOffset.UtcNow);
         var codePrefix = ProgramCodeFormatter.BuildPrefix(branch.BranchCode, programDate);
 
         // Serialize code allocation per branch and day across API instances.

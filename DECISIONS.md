@@ -67,6 +67,8 @@ commit না হলে serial gap হয় না। Payment code receipt থে�
 Database timestamp UTC-তে সংরক্ষণ করা হলেও collection report, code serial এবং
 সব business date Asia/Dhaka অনুযায়ী নির্ধারিত। Server অন্য timezone-এ চললেও
 ফল একই রাখার জন্য এই আলাদা business-time helper ব্যবহার করা হয়েছে।
+Student, program এবং course code-এর daily prefix-ও একই business date helper
+দিয়ে তৈরি হয়; server-এর local timezone তারিখের উপর প্রভাব ফেলে না।
 
 ## Collection cache
 
@@ -87,3 +89,13 @@ Assignment-এ login না থাকায় এই version-এ authentication �
 Production system-এ cashier/admin role, branch-level authorization, audit
 actor identity, rate limiting এবং secret manager যোগ করতে হবে। Financial
 operation চালানোর আগে backup, monitoring এবং alerting-ও প্রয়োজন।
+
+## API route choices
+
+Assignment-এর payment example student-scoped হলেও একটি student-এর একাধিক
+admission থাকতে পারে। তাই payment create endpoint-টি admission-scoped রাখা
+হয়েছে:
+`/api/admissions/{admissionId}/payments`। এতে payment ভুল admission-এর
+হিসাবের সঙ্গে যুক্ত হওয়ার সুযোগ থাকে না। Assignment-এর course update shape
+সমর্থনের জন্য `PATCH /api/courses/{id}` alias-ও রাখা হয়েছে; existing UI-এর
+`PUT` endpoint একই service ব্যবহার করে।

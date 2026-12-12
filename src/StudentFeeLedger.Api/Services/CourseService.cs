@@ -24,7 +24,7 @@ public sealed class CourseService(
         await using var transaction =
             await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        var courseDate = DateOnly.FromDateTime(DateTime.Now);
+        var courseDate = BusinessTime.ToBusinessDate(DateTimeOffset.UtcNow);
         var codePrefix = CourseCodeFormatter.BuildPrefix(courseDate);
 
         // Serialize code allocation per day across API instances.

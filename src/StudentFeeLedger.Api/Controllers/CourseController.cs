@@ -68,6 +68,15 @@ public sealed class CourseController(ICourseService courseService) : ControllerB
         }
     }
 
+    // Keep the assignment's PATCH shape available as well as the UI's PUT
+    // endpoint. Both operations use the same validated update service.
+    [HttpPatch("{id:int}")]
+    public Task<ActionResult<CourseResponse>> Patch(
+        int id,
+        UpdateCourseRequest request,
+        CancellationToken cancellationToken) =>
+        Update(id, request, cancellationToken);
+
     [HttpPost("{id:int}/deactivate")]
     public async Task<ActionResult<CourseResponse>> Deactivate(
         int id,
