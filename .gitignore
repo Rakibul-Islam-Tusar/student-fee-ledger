@@ -1,0 +1,24 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# Visual Studio and local tooling
+.vs/
+.tools/
+*.user
+*.suo
+
+# Frontend dependencies and build output
+**/node_modules/
+**/dist/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
