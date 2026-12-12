@@ -1,0 +1,193 @@
+STUDENT FEE LEDGER – FRESH PC SETUP GUIDE
+==========================================
+
+প্রয়োজনীয় software:
+1. Git
+2. .NET 10 SDK
+3. PostgreSQL
+4. Node.js LTS
+5. Redis optional
+
+------------------------------------------
+STEP 1: Project clone
+------------------------------------------
+
+PowerShell খুলে চালান:
+
+git clone https://github.com/Rakibul-Islam-Tusar/student-fee-ledger.git
+cd student-fee-ledger
+
+------------------------------------------
+STEP 2: PostgreSQL database তৈরি
+------------------------------------------
+
+PostgreSQL service চালু আছে কিনা নিশ্চিত করুন।
+
+PowerShell-এ চালান:
+
+psql -U postgres -c "CREATE DATABASE student_fee_ledger"
+
+যদি psql command কাজ না করে, pgAdmin খুলে Query Tool-এ চালান:
+
+CREATE DATABASE student_fee_ledger;
+
+যদি database আগে থেকেই তৈরি থাকে, এই ধাপটি skip করুন।
+
+------------------------------------------
+STEP 3: PostgreSQL connection সেট করা
+------------------------------------------
+
+এই command-এ YOUR_POSTGRES_PASSWORD-এর জায়গায় PostgreSQL password দিন:
+
+$env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=student_fee_ledger;Username=postgres;Password=YOUR_POSTGRES_PASSWORD"
+
+গুরুত্বপূর্ণ:
+এই command যে PowerShell window-এ চালাবেন, backend-ও সেই একই window-এ চালাতে হবে।
+
+------------------------------------------
+REDIS থাকলে কী করবেন
+------------------------------------------
+
+যদি Redis server install এবং চালু থাকে:
+
+$env:REDIS_CONNECTION_STRING = "localhost:6379"
+
+যদি Redis WSL/Ubuntu-তে install করা থাকে:
+
+wsl -d Ubuntu -- sudo service redis-server start
+
+Redis ঠিকমতো চলছে কিনা দেখুন:
+
+wsl -d Ubuntu -- redis-cli ping
+
+সঠিক হলে দেখাবে:
+
+PONG
+
+Windows থেকে Redis port check:
+
+Test-NetConnection localhost -Port 6379
+
+সফল হলে দেখাবে:
+
+TcpTestSucceeded : True
+
+------------------------------------------
+REDIS না থাকলে কী করবেন
+------------------------------------------
+
+Redis না থাকলেও system চলবে।
+
+শুধু REDIS_CONNECTION_STRING command চালাবেন না।
+
+অর্থাৎ এই command দেবেন না:
+
+$env:REDIS_CONNECTION_STRING = "localhost:6379"
+
+Redis না থাকলে system automatically in-memory cache ব্যবহার করবে।
+তবে Redis restart-এর পর cache থাকবে না এবং collection report কিছুটা ধীর হতে পারে।
+মূল database data PostgreSQL-এ ঠিক থাকবে।
+
+------------------------------------------
+STEP 4: Backend চালু করা
+------------------------------------------
+
+Project root folder-এ থেকে চালান:
+
+dotnet run --project src\StudentFeeLedger.Api --urls "http://localhost:8080"
+
+প্রথমবার API চালুর সময় EF Core migration নিজে চলবে।
+সব table, index এবং constraint automatically তৈরি হবে।
+
+Database manually table তৈরি করতে হবে না।
+
+Backend check করুন:
+
+http://localhost:8080/api/health
+
+সঠিক হলে health response আসবে।
+
+Swagger খুলুন:
+
+http://localhost:8080/swagger
+
+Backend-এর PowerShell window বন্ধ করবেন না।
+
+------------------------------------------
+STEP 5: Frontend চালু করা
+------------------------------------------
+
+নতুন একটি PowerShell window খুলুন।
+
+তারপর চালান:
+
+cd student-fee-ledger\src\student-fee-ledger-web
+npm install
+npm run dev
+
+Browser-এ খুলুন:
+
+http://localhost:5173
+
+------------------------------------------
+STEP 6: প্রথমবার manual test
+------------------------------------------
+
+1. Branch তৈরি করুন।
+2. Course তৈরি করুন।
+3. Course fee সেট করুন।
+4. Program তৈরি করুন।
+5. Program-এর সঙ্গে branch এবং course assign করুন।
+6. Student তৈরি করুন।
+7. Admission তৈরি করুন।
+8. Admission post করুন।
+9. Topbar থেকে branch select করুন।
+10. Payment collect করুন।
+11. Payment reverse করুন।
+12. Dashboard দেখুন।
+13. Daily collection report দেখুন।
+14. নতুন student save করার পর grid update হচ্ছে কিনা দেখুন।
+
+------------------------------------------
+দুটি terminal চালু রাখতে হবে
+------------------------------------------
+
+Terminal 1:
+Backend API চালু থাকবে।
+
+Terminal 2:
+Frontend চালু থাকবে।
+
+------------------------------------------
+Common problems
+------------------------------------------
+
+Database connection error হলে:
+
+1. PostgreSQL service চালু আছে কিনা দেখুন।
+2. Username/password ঠিক আছে কিনা দেখুন।
+3. ConnectionStrings__DefaultConnection command আবার চালান।
+
+PostgreSQL service check:
+
+Get-Service postgresql*
+
+Redis error হলে:
+
+1. Redis না থাকলে REDIS_CONNECTION_STRING set করবেন না।
+2. Redis থাকলে port 6379 চালু আছে কিনা দেখুন।
+
+Frontend API error হলে:
+
+আগে browser-এ এই URL খুলে দেখুন:
+
+http://localhost:8080/api/health
+
+এটি কাজ না করলে backend চালু নেই বা port ভুল।
+
+Port 8080 already in use হলে:
+
+netstat -ano | findstr :8080
+
+PowerShell বন্ধ করলে environment variables হারিয়ে যাবে।
+তাই নতুন PowerShell খুললে PostgreSQL connection command আবার দিতে হবে।
